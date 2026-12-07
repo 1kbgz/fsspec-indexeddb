@@ -184,7 +184,7 @@ impl AsyncFileSystem for IndexedDb {
             .await
             .map_err(browser_error)?;
         let size = property(&value, "size").as_f64().unwrap_or_default();
-        // Blob.slice implements the same clamped, negative-from-end range semantics.
+        // TypedArray.subarray clamps offsets and supports negative offsets from the end.
         let result = read(
             &value,
             start.unwrap_or(0) as f64,

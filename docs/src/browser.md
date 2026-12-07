@@ -54,7 +54,7 @@ fs.close()
 
 Files persist across page reloads on the same origin. The physical database for
 `indexeddb://orders` is `fsspec-indexeddb:orders`. Its `entries` object store
-uses relative path strings as keys and stores file contents as Blobs. Empty
+uses relative path strings as keys and stores file contents as ArrayBuffers. Empty
 directories use null values. Removing an empty database root removes its
 directory entry. The browser retains the underlying schema.
 

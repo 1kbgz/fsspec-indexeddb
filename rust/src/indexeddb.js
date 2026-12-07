@@ -77,7 +77,7 @@ async function get(store, key) {
 }
 
 function describe(value, name) {
-  return value === null ? directoryInfo(name) : { name, size: value.size, directory: false };
+  return value === null ? directoryInfo(name) : { name, size: value.byteLength, directory: false };
 }
 
 export async function info(factory, path) {
@@ -162,12 +162,12 @@ export async function file(factory, path) {
   return transact(factory, path, "readonly", false, async (store, key) => {
     const value = await get(store, key);
     if (value === null) fail("IsADirectoryError", path);
-    return value;
+    return { size: value.byteLength, bytes: new Uint8Array(value) };
   });
 }
 
-export async function read(blob, start, end) {
-  return new Uint8Array(await blob.slice(start, end).arrayBuffer());
+export async function read(file, start, end) {
+  return file.bytes.subarray(start, end);
 }
 
 export function begin(factory, path, exclusive) {
@@ -177,20 +177,21 @@ export function begin(factory, path, exclusive) {
 
 export async function write(state, data) {
   if (!state.parts) fail("InvalidStateError", "Writer is closed");
-  // Blob copies this borrowed WASM view before control returns to Rust.
-  state.parts.push(new Blob([data]));
+  // Copy the borrowed WASM view before control returns to Rust.
+  state.parts.push(data.slice());
 }
 
 export async function commit(state) {
   if (!state.parts) fail("InvalidStateError", "Writer is closed");
-  const blob = new Blob(state.parts);
+  const chunks = state.parts;
   state.parts = null;
+  const bytes = await new Blob(chunks).arrayBuffer();
   return transact(state.factory, state.path, "readwrite", true, async (store, key) => {
     await checkParent(store, key);
-    if (state.exclusive) await result(store.add(blob, key));
+    if (state.exclusive) await result(store.add(bytes, key));
     else {
       if (await result(store.get(key)) === null) fail("IsADirectoryError", key);
-      await result(store.put(blob, key));
+      await result(store.put(bytes, key));
     }
   });
 }

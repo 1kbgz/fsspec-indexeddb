@@ -20,6 +20,13 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    ...(process.platform === "darwin"
+      ? ["firefox", "webkit"].map((browserName) => ({
+          name: browserName,
+          testMatch: "index.spec.js",
+          use: { browserName },
+        }))
+      : []),
   ],
   webServer: {
     command: "pnpm run start:tests",
