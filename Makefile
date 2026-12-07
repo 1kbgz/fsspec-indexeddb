@@ -119,7 +119,9 @@ test-js:  ## run js tests
 # alias
 tests-js: test-js
 
-coverage-js: test-js  ## run js tests and collect test coverage
+coverage-js: test-js  ## include Python coverage from the browser tests
+	python -m coverage combine --append js/test-results
+	python -m coverage xml
 
 .PHONY: test-rs tests-rs coverage-rs
 test-rs:  ## run rust tests

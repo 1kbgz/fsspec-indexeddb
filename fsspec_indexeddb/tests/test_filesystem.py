@@ -110,3 +110,14 @@ def test_create_mode_publishes_once_and_transaction_can_abort(fs):
     assert not fs.exists("fresh/uncommitted")
     with pytest.raises(IsADirectoryError):
         fs.open("indexeddb://fresh", "wb")
+
+
+def test_replacement_is_discarded_on_exception_or_abandonment(fs):
+    fs.pipe_file("db/item", b"original")
+    with pytest.raises(RuntimeError), fs.open("db/item", "wb") as writer:
+        writer.write(b"exception")
+        raise RuntimeError("abort")
+    writer = fs.open("db/item", "wb")
+    writer.write(b"abandoned")
+    del writer
+    assert fs.cat_file("db/item") == b"original"

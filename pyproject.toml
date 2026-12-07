@@ -135,6 +135,9 @@ omit = [
     "fsspec_indexeddb/tests/integration/*",
 ]
 
+[tool.coverage.paths]
+package = ["fsspec_indexeddb", "/lib/python*/site-packages/fsspec_indexeddb"]
+
 [tool.coverage.report]
 exclude_also = [
     "raise NotImplementedError",

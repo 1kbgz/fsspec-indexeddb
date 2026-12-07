@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { readdirSync, writeFileSync } from "node:fs";
 
 const wheel = readdirSync(new URL("../dist/wheels/", import.meta.url)).find(
   (name) => name.endsWith(".whl"),
@@ -14,7 +15,7 @@ async function loadPython(page, register = true) {
         indexURL: "/node_modules/pyodide/",
       });
       const site = pyodide.runPython("import site; site.getsitepackages()[0]");
-      for (const name of ["fsspec.zip", wheel]) {
+      for (const name of ["fsspec.zip", "coverage.zip", wheel]) {
         const response = await fetch(`/dist/wheels/${name}`);
         if (!response.ok) throw new Error(`Cannot load ${name}`);
         pyodide.unpackArchive(await response.arrayBuffer(), "zip", {
@@ -27,11 +28,35 @@ async function loadPython(page, register = true) {
           await import("/dist/cdn/index.js"),
         );
       }
+      pyodide.runPython(`
+import os
+os.environ["COVERAGE_CORE"] = "pytrace"
+from coverage import Coverage
+browser_coverage = Coverage(data_file="/tmp/.coverage", source=["fsspec_indexeddb"], branch=True, config_file=False)
+browser_coverage.start()
+`);
       globalThis.pyodide = pyodide;
     },
     { wheel, register },
   );
 }
+
+async function saveCoverage(page) {
+  const data = await page.evaluate(() => {
+    if (!globalThis.pyodide) return null;
+    pyodide.runPython("browser_coverage.stop(); browser_coverage.save()");
+    return Array.from(pyodide.FS.readFile("/tmp/.coverage"));
+  });
+  if (data)
+    writeFileSync(
+      new URL(`../test-results/.coverage.${randomUUID()}`, import.meta.url),
+      Buffer.from(data),
+    );
+}
+
+test.afterEach(async ({ page }) => {
+  await saveCoverage(page);
+});
 
 test("Python fsspec reads, streams writes, and persists alongside JavaScript", async ({
   page,
@@ -74,6 +99,7 @@ fs.close()
     }
     fs.free();
   });
+  await saveCoverage(page);
   await page.reload();
   await loadPython(page);
   expect(
@@ -137,6 +163,10 @@ except FileExistsError:
 else:
     raise AssertionError("exclusive write overwrote the key")
 assert fs.cat_file("fresh/key") == b"once"
+writer = fs.open("db/transaction", "wb", block_size=1)
+writer.write(b"abandoned")
+del writer
+assert fs.cat_file("db/transaction") == b"new"
 fs.close()
 `);
   });
