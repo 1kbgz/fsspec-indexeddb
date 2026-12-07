@@ -27,7 +27,7 @@
     <script src="_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="API Reference" href="autoapi/index.html" />
+    <link rel="next" title="Store files in IndexedDB" href="docs/src/browser.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -77,40 +77,9 @@
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
-    <details class="fd-folder">
-      <summary class="fd-folder-summary" title="Toggle section: API Reference">
-        <a class="fd-link" href="autoapi/index.html">
-          <span class="fd-link-text">API Reference</span>
-        </a>
-        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
-      </summary>
-      
-<ul class="fd-tree">
-  <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/test_all/index.html">
-      <span class="fd-link-text">test_all</span>
+    <a class="fd-link" href="docs/src/browser.html">
+      <span class="fd-link-text">Store files in IndexedDB</span>
     </a>
-  </li>
-  <li class="fd-tree-item">
-    <details class="fd-folder">
-      <summary class="fd-folder-summary" title="Toggle section: fsspec_indexeddb">
-        <a class="fd-link" href="autoapi/fsspec_indexeddb/index.html">
-          <span class="fd-link-text">fsspec_indexeddb</span>
-        </a>
-        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
-      </summary>
-      
-<ul class="fd-tree">
-  <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/fsspec_indexeddb/fsspec_indexeddb/index.html">
-      <span class="fd-link-text">fsspec_indexeddb.fsspec_indexeddb</span>
-    </a>
-  </li>
-</ul>
-    </details>
-  </li>
-</ul>
-    </details>
   </li>
 </ul>
     </div>
@@ -134,7 +103,7 @@
     </button>
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
-    <a href="#overview">Overview</a>
+    <a href="#">fsspec-indexeddb</a>
   </li>
 </ul>
 </div>
@@ -152,22 +121,33 @@
 <a class="reference external" href="https://codecov.io/gh/1kbgz/fsspec-indexeddb"><img alt="codecov" src="https://codecov.io/gh/1kbgz/fsspec-indexeddb/branch/main/graph/badge.svg" /></a>
 <a class="reference external" href="https://github.com/1kbgz/fsspec-indexeddb"><img alt="License" src="https://img.shields.io/github/license/1kbgz/fsspec-indexeddb" /></a>
 <a class="reference external" href="https://pypi.python.org/pypi/fsspec-indexeddb"><img alt="PyPI" src="https://img.shields.io/pypi/v/fsspec-indexeddb.svg" /></a></p>
-<section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">indexeddb://&lt;database&gt;/&lt;path&gt;</span></code> to store files in a browser’s IndexedDB.
+Rust implements the <code class="docutils literal notranslate"><span class="pre">fsspec_rs::AsyncFileSystem</span></code> trait. JavaScript and Pyodide
+use the same WebAssembly backend.</p>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">FileSystem</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"fsspec-indexeddb"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">FileSystem</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">pipeFile</span><span class="p">(</span><span class="s2">"indexeddb://orders/today"</span><span class="p">,</span><span class="w"> </span><span class="nb">Uint8Array</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="mf">20</span><span class="p">));</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">catFile</span><span class="p">(</span><span class="s2">"orders/today"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Uint8Array [10, 20]</span>
+<span class="nx">fs</span><span class="p">.</span><span class="nx">free</span><span class="p">();</span>
+</pre></div>
+</div>
+<p>In Pyodide, register the JavaScript module and use Python fsspec to open the
+same path. Native Python uses an isolated temporary directory and emits a
+warning. See <a class="reference internal" href="docs/src/browser.html"><span class="std std-doc">browser usage</span></a> for setup and write semantics.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
 </div>
 </section>
-</section>
 
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination"><span></span>
-  <a class="fd-pagination-card fd-pagination-next" href="autoapi/index.html" title="Next: API Reference">
+  <a class="fd-pagination-card fd-pagination-next" href="docs/src/browser.html" title="Next: Store files in IndexedDB">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">API Reference</span>
+      <span class="fd-pagination-title">Store files in IndexedDB</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -188,7 +168,7 @@
       <path class="fd-toc-thumb" fill="none" />
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
-    <a href="#overview">Overview</a>
+    <a href="#">fsspec-indexeddb</a>
   </li>
 </ul>
 
