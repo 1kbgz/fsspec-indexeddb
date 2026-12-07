@@ -7,7 +7,22 @@ IndexedDB filesystem backend for fsspec-rs
 [![License](https://img.shields.io/github/license/1kbgz/fsspec-indexeddb)](https://github.com/1kbgz/fsspec-indexeddb)
 [![PyPI](https://img.shields.io/pypi/v/fsspec-indexeddb.svg)](https://pypi.python.org/pypi/fsspec-indexeddb)
 
-## Overview
+Use `indexeddb://<database>/<path>` to store files in a browser's IndexedDB.
+Rust implements the `fsspec_rs::AsyncFileSystem` trait. JavaScript and Pyodide
+use the same WebAssembly backend.
+
+```javascript
+import { FileSystem } from "fsspec-indexeddb";
+
+const fs = await FileSystem.connect();
+await fs.pipeFile("indexeddb://orders/today", Uint8Array.of(10, 20));
+const bytes = await fs.catFile("orders/today"); // Uint8Array [10, 20]
+fs.free();
+```
+
+In Pyodide, register the JavaScript module and use Python fsspec to open the
+same path. Native Python uses an isolated temporary directory and emits a
+warning. See [browser usage](docs/src/browser.md) for setup and write semantics.
 
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

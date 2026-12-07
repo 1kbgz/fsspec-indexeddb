@@ -11,6 +11,9 @@ name = "fsspec_indexeddb"
 path = "src/rust/lib.rs"
 crate-type = ["cdylib"]
 
-[dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 fsspec_indexeddb = { path = "../rust", version = "*" }
 wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+fsspec_rs = { version = "0.4.1", default-features = false }

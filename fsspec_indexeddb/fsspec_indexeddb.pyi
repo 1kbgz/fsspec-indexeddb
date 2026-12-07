@@ -1,2 +1,1 @@
-class Example:
-    def __init__(self, value: str) -> None: ...
+__version__: str

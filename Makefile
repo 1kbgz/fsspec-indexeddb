@@ -45,8 +45,8 @@ install:  ## install python library
 #########
 .PHONY: lint-py lint-js lint-rs lint-docs lint lints
 lint-py:  ## run python linter with ruff
-	python -m ruff check fsspec_indexeddb
-	python -m ruff format --check fsspec_indexeddb
+	python -m ruff check fsspec_indexeddb scripts
+	python -m ruff format --check fsspec_indexeddb scripts
 
 lint-js:  ## run js linter
 	cd js; pnpm lint
@@ -55,8 +55,8 @@ lint-rs:  ## run rust linter
 	make -C rust lint
 
 lint-docs:  ## lint docs with mdformat and codespell
-	python -m mdformat --check README.md $(wildcard docs/src) 
-	python -m codespell_lib README.md $(wildcard docs/src) 
+	python -m mdformat --check README.md $(wildcard docs/src)
+	python -m codespell_lib README.md $(wildcard docs/src)
 
 lint: lint-rs lint-js lint-py lint-docs  ## run project linters
 
@@ -65,8 +65,8 @@ lints: lint
 
 .PHONY: fix-py fix-js fix-rs fix-docs fix format
 fix-py:  ## fix python formatting with ruff
-	python -m ruff check --fix fsspec_indexeddb
-	python -m ruff format fsspec_indexeddb
+	python -m ruff check --fix fsspec_indexeddb scripts
+	python -m ruff format fsspec_indexeddb scripts
 
 fix-js:  ## fix js formatting
 	cd js; pnpm fix
@@ -75,8 +75,8 @@ fix-rs:  ## fix rust formatting
 	make -C rust fix
 
 fix-docs:  ## autoformat docs with mdformat and codespell
-	python -m mdformat README.md $(wildcard docs/src) 
-	python -m codespell_lib --write README.md $(wildcard docs/src) 
+	python -m mdformat README.md $(wildcard docs/src)
+	python -m codespell_lib --write README.md $(wildcard docs/src)
 
 fix: fix-rs fix-js fix-py fix-docs  ## run project autoformatters
 
@@ -159,10 +159,13 @@ major:  ## bump a major version
 ########
 # DIST #
 ########
-.PHONY: dist-py-wheel dist-py-sdist dist-rs dist-check dist publish
+.PHONY: dist-py-wheel dist-py-browser dist-py-sdist dist-rs dist-check dist publish
 
 dist-py-wheel:  ## build python wheel
 	python -m cibuildwheel --output-dir dist
+
+dist-py-browser: build-js  ## build pure Python wheel with browser assets
+	python scripts/build_browser_wheel.py
 
 dist-py-sdist:  ## build python sdist
 	python -m build --sdist -o dist
