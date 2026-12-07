@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier
+_commit: 2c67b8d
+_src_path: https://github.com/python-project-templates/base.git
+add_docs: true
+add_extension: rustjswasm
+add_pyodide: false
+add_wiki: false
+email: dev@1kbgz.com
+github: 1kbgz
+project_description: IndexedDB filesystem backend for fsspec-rs
+project_name: fsspec-indexeddb
+python_version_primary: '3.11'
+team: the fsspec-indexeddb authors
+use_abi3: true
