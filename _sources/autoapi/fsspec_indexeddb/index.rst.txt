@@ -1,0 +1,30 @@
+fsspec_indexeddb
+================
+
+.. py:module:: fsspec_indexeddb
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/fsspec_indexeddb/fsspec_indexeddb/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_indexeddb.__version__
+
+
+Package Contents
+----------------
+
+.. py:data:: __version__
+   :value: '0.1.0'
+
+
