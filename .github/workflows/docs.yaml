@@ -44,11 +44,8 @@ jobs:
           uv pip install "yardang[themes]"
         if: github.event_name == 'workflow_run'
 
-      - name: Install from source (manual trigger)
-        run: |
-          make develop
-          uv pip install .
-          uv pip install "yardang[themes]"
+      - name: Install documentation tools (manual trigger)
+        run: uv pip install "yardang[themes]"
         if: github.event_name == 'workflow_dispatch'
 
       - name: Build documentation

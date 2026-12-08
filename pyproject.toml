@@ -31,7 +31,10 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 
-dependencies = []
+dependencies = ["fsspec>=2025.3.0"]
+
+[project.entry-points."fsspec.specs"]
+indexeddb = "fsspec_indexeddb:IndexedDBFileSystem"
 
 [project.optional-dependencies]
 develop = [
@@ -132,6 +135,9 @@ omit = [
     "fsspec_indexeddb/tests/integration/*",
 ]
 
+[tool.coverage.paths]
+package = ["fsspec_indexeddb", "/lib/python*/site-packages/fsspec_indexeddb"]
+
 [tool.coverage.report]
 exclude_also = [
     "raise NotImplementedError",
@@ -169,6 +175,7 @@ packages = [
     "fsspec_indexeddb",
     "js",
     "rust",
+    "scripts",
     "Cargo.toml",
     "Cargo.lock",
 ]
@@ -237,6 +244,5 @@ section-order = [
 [tool.yardang]
 title = "fsspec-indexeddb"
 root = "README.md"
-pages = []
-use-autoapi = true
-
+pages = ["docs/src/browser.md"]
+use-autoapi = false

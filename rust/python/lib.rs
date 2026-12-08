@@ -1,12 +1,8 @@
 use pyo3::prelude::*;
 
-mod example;
-
-pub use example::Example;
-
+/// Python distributions contain browser assets; IndexedDB executes in the browser.
 #[pymodule]
-fn fsspec_indexeddb(_py: Python, m: &Bound<PyModule>) -> PyResult<()> {
-    // Example
-    m.add_class::<Example>().unwrap();
+fn fsspec_indexeddb(m: &Bound<PyModule>) -> PyResult<()> {
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }
