@@ -8,12 +8,18 @@ import shutil
 import sys
 import tempfile
 import warnings
+from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
 from typing import Any, Self
 
 from fsspec.implementations.local import LocalFileSystem
 from fsspec.spec import AbstractBufferedFile, AbstractFileSystem
+
+
+@dataclass(frozen=True, kw_only=True)
+class IndexedDBFileSystemOptions:
+    """IndexedDB uses browser-provided settings and has no backend-specific options."""
 
 
 class IndexedDBFileSystem(AbstractFileSystem):
@@ -25,6 +31,7 @@ class IndexedDBFileSystem(AbstractFileSystem):
     """
 
     protocol = "indexeddb"
+    storage_options_type = IndexedDBFileSystemOptions
     root_marker = ""
     cachable = False
 
